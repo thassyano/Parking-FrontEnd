@@ -16,21 +16,34 @@ import { ConflitoPorPlaca, ReservaService } from '../../../core/services/reserva
 import { WhatsAppResponse } from '../../../core/models/reserva/whats-app-response.model';
 import { formatToISO } from '../../../core/utils/date/format-date-to-ISO';
 import { calcularDiariasCobradas, formatDuration } from '../../../core/utils/date/format-duration';
+import { AvisoVagaCobertaComponent } from '../../../components/aviso-vaga-coberta/aviso-vaga-coberta.component';
 import { VeiculoFieldsComponent } from '../../../components/veiculo-fields/veiculo-fields.component';
+import { PlacaInputDirective } from '../../../core/directives/placa-input.directive';
 import { WhatsappEnvioComponent } from '../../../components/whatsapp-envio/whatsapp-envio.component';
 import { WhatsappPendenteService } from '../../../core/services/client/whatsapp-pendente.service';
 import { Patterns } from '../../../core/utils/patterns/form-patterns';
+import { criarQtdPessoasControl } from '../../../core/utils/reservation/qtd-pessoas';
+import { sanitizePlate } from '../../../core/utils/reservation/reservation-utils';
 import { scrollToTop } from '../../../core/utils/viewport/scroll-to-top';
 
 type VeiculoDetalhesForm = FormGroup<{
   marcaVeiculo: FormControl<string>;
   modeloVeiculo: FormControl<string>;
   corVeiculo: FormControl<string>;
+  qtdPessoas: FormControl<number | null>;
 }>;
 
 @Component({
   selector: 'app-reservations',
-  imports: [ReactiveFormsModule, CurrencyPipe, DatePipe, VeiculoFieldsComponent, WhatsappEnvioComponent],
+  imports: [
+    ReactiveFormsModule,
+    CurrencyPipe,
+    DatePipe,
+    VeiculoFieldsComponent,
+    WhatsappEnvioComponent,
+    AvisoVagaCobertaComponent,
+    PlacaInputDirective,
+  ],
   templateUrl: './reservations.component.html',
   styleUrl: './reservations.component.css',
 })
@@ -163,6 +176,7 @@ export class ReservationsComponent implements OnInit {
           nonNullable: true,
           validators: [Validators.required, Validators.maxLength(30)],
         }),
+        qtdPessoas: criarQtdPessoasControl(),
       }),
     );
   }
@@ -317,8 +331,9 @@ export class ReservationsComponent implements OnInit {
       });
   }
 
+  /** Placa só com letras e números (sem espaço ou caractere especial), em maiúsculas. */
   public updatePlaca(index: number, value: string): void {
-    this.placasForm.at(index).setValue(value.toUpperCase());
+    this.placasForm.at(index).setValue(sanitizePlate(value).value);
     this.placasForm.at(index).markAsTouched();
   }
 
@@ -327,7 +342,7 @@ export class ReservationsComponent implements OnInit {
     if (!ctrl || !ctrl.invalid || !ctrl.touched) return '';
     if (ctrl.hasError('required')) return 'Placa obrigatória.';
     if (ctrl.hasError('pattern'))
-      return 'Placa inválida. Use o formato antigo (ABC1234) ou Mercosul (ABC1D23).';
+      return 'Placa inválida. Use só letras e números, sem espaço ou traço: ABC1234 ou ABC1D23.';
     return 'Placa inválida.';
   }
 
@@ -357,7 +372,7 @@ export class ReservationsComponent implements OnInit {
     this.detalhesForm.markAllAsTouched();
 
     if (this.detalhesForm.invalid) {
-      this.errorMessage.set('Informe marca, modelo e cor de cada veículo.');
+      this.errorMessage.set('Informe marca, modelo, cor e quantidade de pessoas de cada veículo.');
       scrollToTop(this.scroller);
       return;
     }
@@ -632,13 +647,30 @@ export class ReservationsComponent implements OnInit {
     });
   }
 
-  private detalhesDoVeiculo(index: number): { marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string } {
-    const { marcaVeiculo, modeloVeiculo, corVeiculo } = this.detalhesForm.at(index).getRawValue();
+  private detalhesDoVeiculo(index: number): {
+    marcaVeiculo: string;
+    modeloVeiculo: string;
+    corVeiculo: string;
+    qtdPessoas: number;
+  } {
+    const { marcaVeiculo, modeloVeiculo, corVeiculo, qtdPessoas } =
+      this.detalhesForm.at(index).getRawValue();
     return {
       marcaVeiculo: marcaVeiculo.trim(),
       modeloVeiculo: modeloVeiculo.trim(),
       corVeiculo: corVeiculo.trim(),
+      qtdPessoas: qtdPessoas ?? 1,
     };
+  }
+
+  /** Vaga coberta escolhida para o veículo: mostra o aviso de disponibilidade na chegada. */
+  public isCoberta(index: number): boolean {
+    return this.carroTipoVaga()[index] === TipoVaga.Coberta;
+  }
+
+  /** Algum veículo da reserva está em vaga coberta? */
+  public temVagaCoberta(): boolean {
+    return this.carroTipoVaga().some((tipo) => tipo === TipoVaga.Coberta);
   }
 
   public formatDateTime(date: string, time: string): string {

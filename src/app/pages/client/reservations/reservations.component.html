@@ -96,6 +96,7 @@
           </label>
           <input
             type="text"
+            appPlaca
             class="input_field input_field--uppercase"
             [value]="placasForm.at($index).value"
             (input)="updatePlaca($index, $any($event.target).value)"
@@ -126,6 +127,9 @@
               <option [value]="TipoVaga.Descoberta">Descoberta</option>
             }
           </select>
+          @if (isCoberta($index)) {
+            <app-aviso-vaga-coberta />
+          }
         </div>
 
         @if (isBudgetLoading()) {
@@ -315,6 +319,10 @@
             </div>
           }
           <div class="confirmation_row">
+            <span>Pessoas</span>
+            <span>{{ detalhesForm.at($index).controls.qtdPessoas.value }}</span>
+          </div>
+          <div class="confirmation_row">
             <span>Tipo de Vaga</span>
             <span>{{ carroTipoVaga()[$index] }}</span>
           </div>
@@ -359,6 +367,10 @@
       </div>
 
       <p class="aviso_aproximado">Valores aproximados: o total final é calculado na saída.</p>
+
+      @if (temVagaCoberta()) {
+        <app-aviso-vaga-coberta />
+      }
 
       <div class="modal_actions">
         <button class="btn_primary" (click)="confirm()">Confirmar e ir para WhatsApp</button>

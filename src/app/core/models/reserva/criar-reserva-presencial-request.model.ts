@@ -6,6 +6,8 @@ export interface CriarReservaPresencialRequest {
   marcaVeiculo?: string;
   modeloVeiculo?: string;
   corVeiculo?: string;
+  /** Pessoas que vêm com o veículo (1 a 50). */
+  qtdPessoas?: number;
   tipoVaga: string;
   dataEntrada: string;
   dataSaidaPrevista: string;

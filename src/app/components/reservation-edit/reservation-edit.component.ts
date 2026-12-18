@@ -11,12 +11,13 @@ import { EditarReservaAdminRequest } from '../../core/models/reserva/editar-rese
 import { Reserva } from '../../core/models/reserva/reserva.model';
 import { ReservaService } from '../../core/services/reserva/reserva.service';
 import { Patterns } from '../../core/utils/patterns/form-patterns';
+import { PlacaInputDirective } from '../../core/directives/placa-input.directive';
 import { cpfValidator } from '../../core/utils/reservation/cpf-validator';
+import { criarQtdPessoasControl } from '../../core/utils/reservation/qtd-pessoas';
 import {
   normalizeCpfForSubmit,
   sanitizeCpf,
   sanitizePhone,
-  sanitizePlate,
 } from '../../core/utils/reservation/reservation-utils';
 import { VeiculoFieldsComponent } from '../veiculo-fields/veiculo-fields.component';
 
@@ -39,7 +40,7 @@ const saidaPosteriorEntrada = (group: AbstractControl): ValidationErrors | null 
  */
 @Component({
   selector: 'app-reservation-edit',
-  imports: [ReactiveFormsModule, VeiculoFieldsComponent],
+  imports: [ReactiveFormsModule, VeiculoFieldsComponent, PlacaInputDirective],
   templateUrl: './reservation-edit.component.html',
   styleUrl: './reservation-edit.component.css',
 })
@@ -100,6 +101,7 @@ export class ReservationEditComponent implements OnInit {
             Validators.required,
             Validators.maxLength(30),
           ]),
+          qtdPessoas: criarQtdPessoasControl(r.qtdPessoas ?? 1),
         }),
         tipoVaga: new FormControl({ value: r.tipoVaga, disabled: !this.vagaEditavel() }),
         dataEntrada: new FormControl({
@@ -124,10 +126,6 @@ export class ReservationEditComponent implements OnInit {
     this.sanitizar(event, 'cpfCliente', sanitizeCpf);
   }
 
-  protected onPlacaInput(event: Event): void {
-    this.sanitizar(event, 'placaVeiculo', sanitizePlate);
-  }
-
   private sanitizar(
     event: Event,
     campo: string,
@@ -150,7 +148,7 @@ export class ReservationEditComponent implements OnInit {
     if (ctrl.hasError('cpfInvalid')) return 'CPF inválido.';
     if (ctrl.hasError('pattern')) {
       if (campo === 'telefoneCliente') return 'Informe um telefone válido com DDD (ex: 31912345678).';
-      if (campo === 'placaVeiculo') return 'Placa inválida. Use ABC1234 ou ABC1D23.';
+      if (campo === 'placaVeiculo') return 'Placa inválida. Use só letras e números: ABC1234 ou ABC1D23.';
     }
     return 'Campo inválido.';
   }
@@ -185,7 +183,7 @@ export class ReservationEditComponent implements OnInit {
   private montarRequest(): EditarReservaAdminRequest {
     const r = this.reserva();
     const v = this.form.getRawValue() as Record<string, any>;
-    const veiculo = v['veiculo'] as Record<string, string>;
+    const veiculo = v['veiculo'] as Record<string, any>;
     const cpf = normalizeCpfForSubmit(v['cpfCliente'] ?? '');
 
     const request: EditarReservaAdminRequest = {
@@ -196,6 +194,7 @@ export class ReservationEditComponent implements OnInit {
       marcaVeiculo: veiculo['marcaVeiculo'].trim(),
       modeloVeiculo: veiculo['modeloVeiculo'].trim(),
       corVeiculo: veiculo['corVeiculo'].trim(),
+      qtdPessoas: veiculo['qtdPessoas'] ?? undefined,
       observacoes: (v['observacoes'] as string).trim() || undefined,
     };
 

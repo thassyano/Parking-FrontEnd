@@ -7,6 +7,7 @@ export interface Reserva {
   marcaVeiculo?: string;
   modeloVeiculo?: string;
   corVeiculo?: string;
+  qtdPessoas?: number;
   tipoVaga: string;
   dataEntrada: string;
   qtdDias: number;

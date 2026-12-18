@@ -133,6 +133,8 @@
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
+  /* sem isso, conteúdo largo (tabelas) empurra a página e corta a lateral direita */
+  min-width: 0;
 }
 
 .admin-topbar {

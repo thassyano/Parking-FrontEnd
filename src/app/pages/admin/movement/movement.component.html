@@ -1,0 +1,193 @@
+<div class="page-header">
+  <h1 class="page-title">Movimentação</h1>
+</div>
+
+@if (erro()) {
+  <div class="alert alert-danger">{{ erro() }}</div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Período</h2>
+  </div>
+  <form [formGroup]="filtroForm" (ngSubmit)="consultar()">
+    <div class="filters-row">
+      <div class="form-group">
+        <label class="form-label" for="mov-dataInicio">Data início</label>
+        <input type="date" id="mov-dataInicio" class="form-control" formControlName="dataInicio" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mov-horaInicio">Hora início</label>
+        <input type="time" id="mov-horaInicio" class="form-control" formControlName="horaInicio" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mov-dataFim">Data fim</label>
+        <input type="date" id="mov-dataFim" class="form-control" formControlName="dataFim" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="mov-horaFim">Hora fim</label>
+        <input type="time" id="mov-horaFim" class="form-control" formControlName="horaFim" />
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        {{ loading() ? 'Consultando...' : 'Consultar' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-success"
+        (click)="exportarExcel()"
+        [disabled]="exportLoading()"
+      >
+        {{ exportLoading() ? 'Exportando...' : 'Exportar Excel' }}
+      </button>
+    </div>
+    <div class="preset-row">
+      <button type="button" class="btn btn-outline btn-sm" (click)="atalho(0, 0)">Hoje</button>
+      <button type="button" class="btn btn-outline btn-sm" (click)="atalho(1, 0)">Amanhã</button>
+      <button type="button" class="btn btn-outline btn-sm" (click)="atalho(0, 2)">
+        Próximos 3 dias
+      </button>
+      <button type="button" class="btn btn-outline btn-sm" (click)="atalho(0, 6)">
+        Próximos 7 dias
+      </button>
+    </div>
+  </form>
+</div>
+
+@if (loading()) {
+  <div class="loading-spinner">Carregando...</div>
+}
+
+@if (resultado(); as res) {
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-value">{{ res.totalEntradas }}</span>
+      <span class="stat-label">Entradas previstas</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ res.totalPessoasEntradas }}</span>
+      <span class="stat-label">Pessoas nas entradas</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ res.totalSaidas }}</span>
+      <span class="stat-label">Saídas previstas</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ res.totalPessoasSaidas }}</span>
+      <span class="stat-label">Pessoas nas saídas</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        Saídas previstas <span class="section-count">({{ res.totalSaidas }})</span>
+      </h2>
+    </div>
+    @if (res.saidas.length) {
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Saída prevista</th>
+              <th>Reserva</th>
+              <th>Cliente</th>
+              <th>Telefone</th>
+              <th>Placa</th>
+              <th>Veículo</th>
+              <th>Pessoas</th>
+              <th>Vaga</th>
+              <th>Status</th>
+              <th>Observações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of res.saidas; track r.reservaId) {
+              <tr>
+                <td>{{ r.dataSaidaPrevista | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <a class="row-link" [routerLink]="['/admin/reservas', r.reservaId]"
+                    >#{{ r.reservaId }}</a
+                  >
+                </td>
+                <td>{{ r.nomeCliente }}</td>
+                <td>{{ r.telefoneCliente }}</td>
+                <td>{{ r.placaVeiculo || '-' }}</td>
+                <td>
+                  {{ r.marcaVeiculo }} {{ r.modeloVeiculo }}
+                  @if (r.corVeiculo) {
+                    ({{ r.corVeiculo }})
+                  }
+                </td>
+                <td>{{ r.qtdPessoas }}</td>
+                <td>{{ r.tipoVaga }}</td>
+                <td>
+                  <span class="badge">{{ r.status }}</span>
+                </td>
+                <td class="cell-obs">{{ r.observacoes || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Nenhuma saída prevista neste período.</p>
+    }
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        Entradas previstas <span class="section-count">({{ res.totalEntradas }})</span>
+      </h2>
+    </div>
+    @if (res.entradas.length) {
+      <div class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Entrada prevista</th>
+              <th>Reserva</th>
+              <th>Cliente</th>
+              <th>Telefone</th>
+              <th>Placa</th>
+              <th>Veículo</th>
+              <th>Pessoas</th>
+              <th>Vaga</th>
+              <th>Status</th>
+              <th>Observações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of res.entradas; track r.reservaId) {
+              <tr>
+                <td>{{ r.dataEntrada | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <a class="row-link" [routerLink]="['/admin/reservas', r.reservaId]"
+                    >#{{ r.reservaId }}</a
+                  >
+                </td>
+                <td>{{ r.nomeCliente }}</td>
+                <td>{{ r.telefoneCliente }}</td>
+                <td>{{ r.placaVeiculo || '-' }}</td>
+                <td>
+                  {{ r.marcaVeiculo }} {{ r.modeloVeiculo }}
+                  @if (r.corVeiculo) {
+                    ({{ r.corVeiculo }})
+                  }
+                </td>
+                <td>{{ r.qtdPessoas }}</td>
+                <td>{{ r.tipoVaga }}</td>
+                <td>
+                  <span class="badge">{{ r.status }}</span>
+                </td>
+                <td class="cell-obs">{{ r.observacoes || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="empty-state">Nenhuma entrada prevista neste período.</p>
+    }
+  </div>
+}

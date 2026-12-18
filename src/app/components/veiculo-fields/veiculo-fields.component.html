@@ -65,4 +65,23 @@
       <span class="veiculo_error">Informe a cor.</span>
     }
   </div>
+  @if (temQtdPessoas()) {
+    <div class="veiculo_field">
+      <label class="veiculo_label">Quantidade de pessoas *</label>
+      <input
+        type="text"
+        inputmode="numeric"
+        class="veiculo_input"
+        [value]="valor('qtdPessoas')"
+        (input)="onQtdPessoas($event)"
+        (blur)="group().get('qtdPessoas')!.markAsTouched()"
+        maxlength="2"
+        autocomplete="off"
+        placeholder="Ex.: 2"
+      />
+      @if (erro('qtdPessoas')) {
+        <span class="veiculo_error">{{ mensagemQtdPessoas }}</span>
+      }
+    </div>
+  }
 </div>

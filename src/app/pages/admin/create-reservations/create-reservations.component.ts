@@ -5,23 +5,24 @@ import { Router } from '@angular/router';
 import { forkJoin, Subscription } from 'rxjs';
 import { ClientNameLengths } from '../../../constants/cliente-name-lenght';
 import { VeiculoFieldsComponent } from '../../../components/veiculo-fields/veiculo-fields.component';
+import { PlacaInputDirective } from '../../../core/directives/placa-input.directive';
 import { CarroPresencialLoteRequest } from '../../../core/models/reserva/carros/carro-lote-request.interface';
 import { ConflitoPorPlaca, ReservaService } from '../../../core/services/reserva/reserva.service';
 import { calcularDiariasCobradas } from '../../../core/utils/date/format-duration';
 import { Patterns } from '../../../core/utils/patterns/form-patterns';
 import { cpfValidator } from '../../../core/utils/reservation/cpf-validator';
+import { criarQtdPessoasControl } from '../../../core/utils/reservation/qtd-pessoas';
 import { saidaPosteriorEntradaValidator } from '../../../core/utils/reservation/entry-exit-date-validator';
 import {
   normalizeCpfForSubmit,
   sanitizeClientName,
   sanitizeCpf,
   sanitizePhone,
-  sanitizePlate,
 } from '../../../core/utils/reservation/reservation-utils';
 
 @Component({
   selector: 'app-create-reservations',
-  imports: [ReactiveFormsModule, FormsModule, DatePipe, VeiculoFieldsComponent],
+  imports: [ReactiveFormsModule, FormsModule, DatePipe, VeiculoFieldsComponent, PlacaInputDirective],
   templateUrl: './create-reservations.component.html',
   styleUrl: './create-reservations.component.css',
 })
@@ -87,6 +88,7 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
         marcaVeiculo: new FormControl('', [Validators.required, Validators.maxLength(50)]),
         modeloVeiculo: new FormControl('', [Validators.required, Validators.maxLength(50)]),
         corVeiculo: new FormControl('', [Validators.required, Validators.maxLength(30)]),
+        qtdPessoas: criarQtdPessoasControl(),
         tipoVaga: new FormControl('Coberta', Validators.required),
         dataEntrada: new FormControl(dataEntrada, Validators.required),
         horaEntrada: new FormControl(horaEntrada, Validators.required),
@@ -163,15 +165,6 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected onPlacaChange(event: Event, index: number): void {
-    const input = event.target as HTMLInputElement;
-    const { value } = sanitizePlate(input.value);
-    const ctrl = this.veiculoGroup(index).get('placaVeiculo')!;
-    if (value !== input.value) {
-      ctrl.setValue(value, { emitEvent: false });
-    }
-  }
-
   protected fieldError(campo: string, veiculoIndex?: number): string {
     const ctrl =
       veiculoIndex !== undefined
@@ -203,7 +196,7 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
       if (campo === 'telefoneCliente')
         return 'Informe um telefone válido com DDD (ex: 31912345678).';
       if (campo === 'placaVeiculo')
-        return 'Placa inválida. Use o formato antigo (ABC1234) ou Mercosul (ABC1D23).';
+        return 'Placa inválida. Use só letras e números, sem espaço ou traço: ABC1234 ou ABC1D23.';
       if (campo === 'nomeCliente') return 'Nome deve conter apenas letras.';
     }
 
@@ -329,11 +322,13 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
     marcaVeiculo?: string | null;
     modeloVeiculo?: string | null;
     corVeiculo?: string | null;
-  }): { marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string } {
+    qtdPessoas?: number | null;
+  }): { marcaVeiculo: string; modeloVeiculo: string; corVeiculo: string; qtdPessoas: number } {
     return {
       marcaVeiculo: (v.marcaVeiculo ?? '').trim(),
       modeloVeiculo: (v.modeloVeiculo ?? '').trim(),
       corVeiculo: (v.corVeiculo ?? '').trim(),
+      qtdPessoas: v.qtdPessoas ?? 1,
     };
   }
 

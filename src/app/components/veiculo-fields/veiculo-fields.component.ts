@@ -2,11 +2,17 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ItemCatalogo } from '../../core/models/veiculo/veiculo-catalogo.model';
 import { VeiculoCatalogoService } from '../../core/services/veiculo/veiculo-catalogo.service';
+import {
+  MENSAGEM_QTD_PESSOAS,
+  QTD_PESSOAS_MAX,
+  QTD_PESSOAS_MIN,
+} from '../../core/utils/reservation/qtd-pessoas';
 
 /**
  * Dropdowns de marca, modelo e cor (obrigatórios).
  * O FormGroup recebido precisa ter os controles `marcaVeiculo`, `modeloVeiculo` e `corVeiculo`;
  * eles guardam o NOME escolhido (é o que vai para a reserva).
+ * Se o grupo também tiver o controle `qtdPessoas`, o campo "Quantidade de pessoas" é exibido junto.
  * Se a lista de marcas não carregar, os campos viram texto livre para não travar o atendimento.
  */
 @Component({
@@ -25,6 +31,10 @@ export class VeiculoFieldsComponent {
   protected readonly cores = signal<string[]>([]);
   protected readonly carregado = signal(false);
   protected readonly modelosLoading = signal(false);
+
+  protected readonly qtdPessoasMin = QTD_PESSOAS_MIN;
+  protected readonly qtdPessoasMax = QTD_PESSOAS_MAX;
+  protected readonly mensagemQtdPessoas = MENSAGEM_QTD_PESSOAS;
 
   /** Sem lista de marcas, cai para digitação livre. */
   protected readonly textoLivre = computed(() => this.carregado() && this.marcas().length === 0);
@@ -72,6 +82,21 @@ export class VeiculoFieldsComponent {
   protected set(campo: string, valor: string): void {
     const ctrl = this.group().get(campo)!;
     ctrl.setValue(valor);
+    ctrl.markAsTouched();
+  }
+
+  /** O grupo recebido pede a quantidade de pessoas? (a edição de dados do cliente, por exemplo, não pede) */
+  protected temQtdPessoas(): boolean {
+    return !!this.group().get('qtdPessoas');
+  }
+
+  /** Mantém só dígitos no campo de quantidade de pessoas. */
+  protected onQtdPessoas(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digitos = input.value.replace(/\D/g, '');
+    if (digitos !== input.value) input.value = digitos;
+    const ctrl = this.group().get('qtdPessoas')!;
+    ctrl.setValue(digitos === '' ? null : Number(digitos));
     ctrl.markAsTouched();
   }
 

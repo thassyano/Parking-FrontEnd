@@ -304,3 +304,9 @@
     min-width: 100%;
   }
 }
+
+.periodo-resumo {
+  margin: 0 0 1rem;
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}

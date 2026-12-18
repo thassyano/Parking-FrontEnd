@@ -17,8 +17,16 @@
         <input type="date" id="dataInicio" class="form-control" formControlName="dataInicio" />
       </div>
       <div class="form-group">
+        <label class="form-label" for="horaInicio">Início do turno</label>
+        <input type="time" id="horaInicio" class="form-control" formControlName="horaInicio" />
+      </div>
+      <div class="form-group">
         <label class="form-label" for="dataFim">Data Fim</label>
         <input type="date" id="dataFim" class="form-control" formControlName="dataFim" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="horaFim">Fechamento do turno</label>
+        <input type="time" id="horaFim" class="form-control" formControlName="horaFim" />
       </div>
       <button type="submit" class="btn btn-primary" [disabled]="loading()">
         {{ loading() ? 'Consultando...' : 'Consultar' }}
@@ -40,6 +48,11 @@
 }
 
 @if (resultado(); as res) {
+  <p class="periodo-resumo">
+    Período: <strong>{{ res.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</strong> a
+    <strong>{{ res.dataFim | date: 'dd/MM/yyyy HH:mm' }}</strong>
+  </p>
+
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-value">{{ res.totalReservas }}</span>
@@ -127,7 +140,7 @@
               <td>{{ r.nomeCliente }}</td>
               <td>{{ r.placaVeiculo || '-' }}</td>
               <td>{{ r.tipoVaga }}</td>
-              <td>{{ r.dataEntrada | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ r.dataEntrada | date: 'dd/MM/yyyy HH:mm' }}</td>
               <td>{{ r.qtdDias }}</td>
               <td>{{ r.valorFinal | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>
               <td>{{ r.formaPagamento || '-' }}</td>

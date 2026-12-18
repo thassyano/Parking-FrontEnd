@@ -140,8 +140,8 @@
               type="text"
               class="form-control"
               formControlName="placaVeiculo"
+              appPlaca
               placeholder="ABC1D23"
-              (input)="onPlacaChange($event, $index)"
               (blur)="veiculoGroup($index).get('placaVeiculo')!.markAsTouched()"
             />
             @if (fieldError('placaVeiculo', $index)) {

@@ -10,6 +10,7 @@ export interface EditarReservaAdminRequest {
   marcaVeiculo: string;
   modeloVeiculo: string;
   corVeiculo: string;
+  qtdPessoas?: number;
   observacoes?: string;
   tipoVaga?: string;
   dataEntrada?: string;

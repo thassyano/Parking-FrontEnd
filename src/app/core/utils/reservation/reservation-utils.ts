@@ -31,14 +31,21 @@ export function sanitizeCpf(value: string): { value: string; hadInvalidChars: bo
   };
 }
 
+/** Tamanho da placa no padrão do sistema (ABC1234 ou ABC1D23). */
+export const PLATE_LENGTH = 7;
+
 /**
- * Sanitiza a placa do veículo, permitindo apenas letras, números e hífen.
+ * Sanitiza a placa do veículo: só letras e números, em maiúsculas, até 7 caracteres.
+ * Espaço, hífen e qualquer caractere especial (no começo, meio ou fim) são removidos.
  */
 export function sanitizePlate(value: string): { value: string; hadInvalidChars: boolean } {
-  const sanitized = value.replace(/[^A-Za-z0-9\-]/g, '').slice(0, 8);
+  const sanitized = value
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, PLATE_LENGTH);
   return {
-    value: sanitized.toUpperCase(),
-    hadInvalidChars: sanitized.toUpperCase() !== value.toUpperCase(),
+    value: sanitized,
+    hadInvalidChars: sanitized !== value.toUpperCase(),
   };
 }
 

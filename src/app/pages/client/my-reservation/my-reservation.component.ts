@@ -2,9 +2,11 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AvisoVagaCobertaComponent } from '../../../components/aviso-vaga-coberta/aviso-vaga-coberta.component';
 import { LandingButtonComponent } from '../../../components/buttons/landing-button/landing-button.component';
 import { VeiculoFieldsComponent } from '../../../components/veiculo-fields/veiculo-fields.component';
 import { WhatsappEnvioComponent } from '../../../components/whatsapp-envio/whatsapp-envio.component';
+import { PlacaInputDirective } from '../../../core/directives/placa-input.directive';
 import { ReservaClienteResumo } from '../../../core/models/reserva/reserva-cliente.model';
 import { WhatsAppResponse } from '../../../core/models/reserva/whats-app-response.model';
 import { ReservaService } from '../../../core/services/reserva/reserva.service';
@@ -16,7 +18,15 @@ type Etapa = 'busca' | 'lista' | 'edicao' | 'conclusao';
 /** "Já tenho uma reserva": o cliente acha a reserva por placa + telefone e ajusta veículo e tipo de vaga. */
 @Component({
   selector: 'app-my-reservation',
-  imports: [ReactiveFormsModule, DatePipe, LandingButtonComponent, VeiculoFieldsComponent, WhatsappEnvioComponent],
+  imports: [
+    ReactiveFormsModule,
+    DatePipe,
+    LandingButtonComponent,
+    VeiculoFieldsComponent,
+    WhatsappEnvioComponent,
+    AvisoVagaCobertaComponent,
+    PlacaInputDirective,
+  ],
   templateUrl: './my-reservation.component.html',
   styleUrl: './my-reservation.component.css',
 })

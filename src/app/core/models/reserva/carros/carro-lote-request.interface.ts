@@ -3,6 +3,7 @@ export interface CarroLoteRequest {
   marcaVeiculo?: string;
   modeloVeiculo?: string;
   corVeiculo?: string;
+  qtdPessoas?: number;
   tipoVaga: string;
   dataEntrada: string;
   dataSaidaPrevista: string;
@@ -15,6 +16,7 @@ export interface CarroPresencialLoteRequest {
   marcaVeiculo?: string;
   modeloVeiculo?: string;
   corVeiculo?: string;
+  qtdPessoas?: number;
   tipoVaga: string;
   dataEntrada: string;
   dataSaidaPrevista: string;

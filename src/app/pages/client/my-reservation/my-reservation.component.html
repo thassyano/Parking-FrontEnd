@@ -22,7 +22,7 @@
             <form class="form" [formGroup]="buscaForm" (ngSubmit)="buscar()">
               <div class="input_group">
                 <label class="input_label" for="placa">Placa do veículo</label>
-                <input id="placa" class="input_field input_field--uppercase" formControlName="placa" maxlength="8" autocomplete="off" />
+                <input id="placa" class="input_field input_field--uppercase" formControlName="placa" appPlaca />
               </div>
               <div class="input_group">
                 <label class="input_label" for="telefone">Telefone da reserva</label>
@@ -83,6 +83,9 @@
                   <option value="Coberta">Coberta</option>
                   <option value="Descoberta">Descoberta</option>
                 </select>
+                @if (edicaoForm.get('tipoVaga')?.value === 'Coberta') {
+                  <app-aviso-vaga-coberta />
+                }
               </div>
               <p class="hint">O valor é recalculado se o tipo de vaga mudar. Para incluir outro veículo, faça uma nova reserva.</p>
               <app-landing-button

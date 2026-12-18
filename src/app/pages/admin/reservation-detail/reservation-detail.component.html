@@ -47,6 +47,10 @@
           <span class="detail-value">{{ reserva()?.corVeiculo || '-' }}</span>
         </div>
         <div class="detail-item">
+          <span class="detail-label">Pessoas</span>
+          <span class="detail-value">{{ reserva()?.qtdPessoas ?? '-' }}</span>
+        </div>
+        <div class="detail-item">
           <span class="detail-label">Tipo de Vaga</span>
           <span class="detail-value">{{ reserva()?.tipoVaga }}</span>
         </div>
@@ -159,6 +163,7 @@
                   class="form-control"
                   [(ngModel)]="placaVeiculo"
                   name="placaVeiculo"
+                  appPlaca
                   placeholder="ABC1D23"
                 />
               </div>

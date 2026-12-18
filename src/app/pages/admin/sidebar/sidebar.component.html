@@ -37,6 +37,14 @@
         >Criar Reserva</a
       >
       <a
+        routerLink="/admin/movimentacao"
+        [routerLinkActiveOptions]="{ exact: true }"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="closeSidebar()"
+        >Movimentação</a
+      >
+      <a
         routerLink="/admin/precos"
         [routerLinkActiveOptions]="{ exact: true }"
         routerLinkActive="active"

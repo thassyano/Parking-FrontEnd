@@ -2,6 +2,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ReservationEditComponent } from '../../../components/reservation-edit/reservation-edit.component';
+import { PlacaInputDirective } from '../../../core/directives/placa-input.directive';
 import { ActivatedRoute } from '@angular/router';
 import { CupomEntrada } from '../../../core/models/reserva/cupom-entrada.model';
 import { CupomSaida } from '../../../core/models/reserva/cupom-saida.model';
@@ -13,7 +14,7 @@ import { scrollToBottom } from '../../../core/utils/viewport/scroll-to-bottom';
 
 @Component({
   selector: 'app-reservation-detail',
-  imports: [FormsModule, CurrencyPipe, DatePipe, ReservationEditComponent],
+  imports: [FormsModule, CurrencyPipe, DatePipe, ReservationEditComponent, PlacaInputDirective],
   templateUrl: './reservation-detail.component.html',
   styleUrl: './reservation-detail.component.css',
 })

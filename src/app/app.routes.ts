@@ -87,6 +87,11 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'movimentacao',
+            loadComponent: () =>
+              import('./pages/admin/movement/movement.component').then((m) => m.MovementComponent),
+          },
+          {
             path: 'caixa',
             loadComponent: () =>
               import('./pages/admin/register/register.component').then((m) => m.RegisterComponent),

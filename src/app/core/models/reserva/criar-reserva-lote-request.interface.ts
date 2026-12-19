@@ -15,4 +15,6 @@ export interface CriarReservaLotePresencialRequest {
   telefoneCliente: string;
   cpfCliente?: string;
   carros: CarroPresencialLoteRequest[];
+  /** Confirmação do admin para reservar mesmo sem vagas (vale para todos os veículos do lote). */
+  permitirExcedente?: boolean;
 }

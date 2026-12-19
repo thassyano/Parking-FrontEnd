@@ -40,6 +40,7 @@ export const ACAO_LABELS: Record<string, string> = {
   AdminExcluido: 'Admin excluído',
   ReservaOnline: 'Reserva online',
   ReservaPresencial: 'Reserva presencial',
+  ReservaExcedente: 'Reserva acima da lotação',
   ReservaAlterada: 'Reserva alterada',
   ReservaPlacaAssociada: 'Placa associada',
   ReservaCheckin: 'Check-in',

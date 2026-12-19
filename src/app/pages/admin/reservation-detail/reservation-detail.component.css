@@ -159,6 +159,12 @@
   white-space: nowrap;
 }
 
+.badge--excedente {
+  background: var(--danger-light);
+  color: var(--danger);
+  margin-left: 0.375rem;
+}
+
 .badge--pendente {
   background: var(--warning-light);
   color: var(--warning);

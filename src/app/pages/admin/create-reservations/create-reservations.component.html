@@ -48,6 +48,29 @@
   </div>
 }
 
+@if (semVagas()) {
+  <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="sem-vagas-modal-title">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-alert-icon">
+        <img class="img-icon" src="assets/icons/alert.icon.svg" alt="" />
+      </div>
+      <h2 id="sem-vagas-modal-title" class="modal-title">Sem vagas disponíveis</h2>
+      <p class="modal-description">{{ semVagas() }}</p>
+      <p class="modal-description">
+        Deseja reservar mesmo assim? A reserva ficará marcada como <strong>Excedente</strong>.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" (click)="confirmarExcedente()">
+          Sim, reservar mesmo assim
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="recusarExcedente()">
+          Não
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
 @if (erro()) {
   <div class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="erro-modal-title">
     <div class="modal-card" (click)="$event.stopPropagation()">

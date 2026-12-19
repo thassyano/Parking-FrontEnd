@@ -39,6 +39,10 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
   );
   private payloadPendente: (() => void) | null = null;
 
+  // Dia lotado: o back responde 409 SEM_VAGAS e o admin decide se reserva mesmo assim (excedente)
+  protected semVagas = signal<string | null>(null);
+  private retentarComExcedente: (() => void) | null = null;
+
   private hoje = new Date();
   private amanha = new Date(this.hoje.getTime() + 86_400_000);
   private sub = new Subscription();
@@ -337,6 +341,7 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
     telefoneCliente: string,
     cpfCliente: string | undefined,
     veiculos: any[],
+    permitirExcedente = false,
   ): void {
     this.loading.set(true);
 
@@ -355,12 +360,14 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
           qtdDias: this.veiculoGroup(0).get('qtdDias')!.value,
           observacoes: v.observacoes || undefined,
           reservaFutura: this.reservaFutura,
+          ...(permitirExcedente && { permitirExcedente: true }),
         })
         .subscribe({
           next: (reserva) => this.router.navigate(['/admin/reservas', reserva.id]),
           error: (err) => {
-            this.erro.set(err.error?.message || 'Erro ao criar reserva');
             this.loading.set(false);
+            if (this.tratarSemVagas(err, nomeCliente, telefoneCliente, cpfCliente, veiculos)) return;
+            this.erro.set(err.error?.message || 'Erro ao criar reserva');
           },
         });
     } else {
@@ -375,14 +382,49 @@ export class CreateReservationsComponent implements OnInit, OnDestroy {
       }));
 
       this.reservaService
-        .criarPresencialLote({ nomeCliente, telefoneCliente, cpfCliente, carros })
+        .criarPresencialLote({
+          nomeCliente,
+          telefoneCliente,
+          cpfCliente,
+          carros,
+          ...(permitirExcedente && { permitirExcedente: true }),
+        })
         .subscribe({
           next: () => this.router.navigate(['/admin/reservas']),
           error: (err) => {
-            this.erro.set(err.error?.message || 'Erro ao criar reservas');
             this.loading.set(false);
+            if (this.tratarSemVagas(err, nomeCliente, telefoneCliente, cpfCliente, veiculos)) return;
+            this.erro.set(err.error?.message || 'Erro ao criar reservas');
           },
         });
     }
+  }
+
+  /** 409 SEM_VAGAS: guarda o reenvio com a confirmação e abre o modal. Devolve false para qualquer outro erro. */
+  private tratarSemVagas(
+    err: { status?: number; error?: { code?: string; message?: string } },
+    nomeCliente: string,
+    telefoneCliente: string,
+    cpfCliente: string | undefined,
+    veiculos: any[],
+  ): boolean {
+    if (err.status !== 409 || err.error?.code !== 'SEM_VAGAS') return false;
+
+    this.retentarComExcedente = () =>
+      this.executarCriacao(nomeCliente, telefoneCliente, cpfCliente, veiculos, true);
+    this.semVagas.set(err.error.message ?? 'Não há vagas disponíveis para o período.');
+    return true;
+  }
+
+  protected confirmarExcedente(): void {
+    const retentar = this.retentarComExcedente;
+    this.retentarComExcedente = null;
+    this.semVagas.set(null);
+    retentar?.();
+  }
+
+  protected recusarExcedente(): void {
+    this.retentarComExcedente = null;
+    this.semVagas.set(null);
   }
 }

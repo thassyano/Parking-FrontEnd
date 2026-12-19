@@ -55,7 +55,7 @@
           <span class="detail-value">{{ reserva()?.tipoVaga }}</span>
         </div>
         <div class="detail-item">
-          <span class="detail-label">Data Entrada</span>
+          <span class="detail-label">Entrada agendada</span>
           <span class="detail-value">{{ reserva()?.dataEntrada | date: 'dd/MM/yyyy HH:mm' }}</span>
         </div>
         <div class="detail-item">
@@ -64,6 +64,18 @@
             reserva()?.dataSaidaPrevista | date: 'dd/MM/yyyy HH:mm'
           }}</span>
         </div>
+        @if (reserva()?.dataCheckin) {
+          <div class="detail-item">
+            <span class="detail-label">Check-in realizado em</span>
+            <span class="detail-value">{{ reserva()?.dataCheckin | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        }
+        @if (reserva()?.dataCheckout) {
+          <div class="detail-item">
+            <span class="detail-label">Check-out realizado em</span>
+            <span class="detail-value">{{ reserva()?.dataCheckout | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        }
         <div class="detail-item">
           <span class="detail-label">Quantidade de Dias</span>
           <span class="detail-value">{{ reserva()?.qtdDias }}</span>
@@ -187,18 +199,38 @@
             }
           }
           @if (canCheckin()) {
-            <button
-              type="button"
-              class="btn btn-success"
-              (click)="realizarCheckin()"
-              [disabled]="actionLoading()"
-            >
-              @if (actionLoading()) {
-                Carregando...
-              } @else {
-                Realizar Check-in
-              }
-            </button>
+            @if (!showCheckinConfirm()) {
+              <button
+                type="button"
+                class="btn btn-success"
+                (click)="iniciarCheckin()"
+                [disabled]="actionLoading()"
+              >
+                @if (actionLoading()) {
+                  Carregando...
+                } @else {
+                  Realizar Check-in
+                }
+              </button>
+            } @else {
+              <div class="alert alert-warning" role="alert">
+                <strong>Confira a data antes de continuar.</strong>
+                A entrada agendada é {{ reserva()?.dataEntrada | date: 'dd/MM/yyyy HH:mm' }}, mas
+                hoje é {{ agora | date: 'dd/MM/yyyy HH:mm' }}. O valor da estadia é calculado a
+                partir do momento do check-in.
+              </div>
+              <button
+                type="button"
+                class="btn btn-success"
+                (click)="realizarCheckin()"
+                [disabled]="actionLoading()"
+              >
+                Confirmar check-in agora
+              </button>
+              <button type="button" class="btn btn-outline" (click)="cancelarCheckin()">
+                Voltar
+              </button>
+            }
           }
           @if (canCheckout()) {
             @if (!showCheckoutForm()) {

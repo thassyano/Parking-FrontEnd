@@ -68,6 +68,12 @@
   border-color: var(--danger-light);
 }
 
+.alert-warning {
+  background: var(--warning-light);
+  color: var(--warning);
+  border-color: var(--warning-light);
+}
+
 .alert-success {
   background: var(--success-light);
   color: var(--success);

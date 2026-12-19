@@ -36,6 +36,8 @@ export class ReservationDetailComponent implements OnInit {
   protected cupomEntrada = signal<CupomEntrada | null>(null);
   protected cupomSaida = signal<CupomSaida | null>(null);
   protected showCancelarModal = signal(false);
+  protected showCheckinConfirm = signal(false);
+  protected agora = new Date();
 
   protected placaVeiculo = '';
   protected formaPagamento = 'Pix';
@@ -101,6 +103,26 @@ export class ReservationDetailComponent implements OnInit {
       });
   }
 
+  /** Se o dia de hoje é diferente do dia agendado, pede confirmação antes de gravar o check-in. */
+  protected iniciarCheckin(): void {
+    const r = this.reserva();
+    if (!r) return;
+
+    this.agora = new Date();
+    const agendada = new Date(r.dataEntrada);
+    const mesmoDia = agendada.toDateString() === this.agora.toDateString();
+
+    if (mesmoDia) {
+      this.realizarCheckin();
+    } else {
+      this.showCheckinConfirm.set(true);
+    }
+  }
+
+  protected cancelarCheckin(): void {
+    this.showCheckinConfirm.set(false);
+  }
+
   protected realizarCheckin(): void {
     this.actionLoading.set(true);
     this.erro.set('');
@@ -108,10 +130,12 @@ export class ReservationDetailComponent implements OnInit {
       next: (data) => {
         this.reserva.set(data);
         this.sucesso.set('Check-in realizado');
+        this.showCheckinConfirm.set(false);
         this.actionLoading.set(false);
       },
       error: (err) => {
         this.erro.set(err.error?.message || 'Erro ao realizar check-in');
+        this.showCheckinConfirm.set(false);
         this.actionLoading.set(false);
       },
     });

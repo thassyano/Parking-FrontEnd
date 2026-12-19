@@ -37,6 +37,26 @@ export class MovementComponent implements OnInit {
   }
 
   /** Atalhos: `dias` a partir de hoje (0 = hoje) por `duracao` dias seguidos, dia inteiro. */
+  /** Mesmas cores/rótulos dos status do dashboard e do detalhe da reserva. */
+  protected classeStatus(status: string): string {
+    const map: Record<string, string> = {
+      Pendente: 'badge--pendente',
+      Confirmada: 'badge--confirmada',
+      CheckinRealizado: 'badge--checkin',
+      CheckoutRealizado: 'badge--checkout',
+      Cancelada: 'badge--cancelada',
+    };
+    return map[status] ?? '';
+  }
+
+  protected rotuloStatus(status: string): string {
+    const map: Record<string, string> = {
+      CheckinRealizado: 'Check-in Realizado',
+      CheckoutRealizado: 'Check-out Realizado',
+    };
+    return map[status] ?? status;
+  }
+
   protected aplicarPeriodo(dias: number, duracao: number): void {
     const inicio = new Date();
     inicio.setDate(inicio.getDate() + dias);

@@ -60,14 +60,16 @@
         (click)="closeSidebar()"
         >Caixa</a
       >
-      <a
-        routerLink="/admin/configuracao"
-        [routerLinkActiveOptions]="{ exact: true }"
-        routerLinkActive="active"
-        class="nav-item"
-        (click)="closeSidebar()"
-        >Configuração</a
-      >
+      @if (isAdminMaster) {
+        <a
+          routerLink="/admin/configuracao"
+          [routerLinkActiveOptions]="{ exact: true }"
+          routerLinkActive="active"
+          class="nav-item"
+          (click)="closeSidebar()"
+          >Configuração</a
+        >
+      }
       <a
         routerLink="/admin/atividades"
         [routerLinkActiveOptions]="{ exact: true }"

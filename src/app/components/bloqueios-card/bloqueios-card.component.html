@@ -1,0 +1,87 @@
+<section class="card bloqueios">
+  <header class="bloqueios__header">
+    <div>
+      <h2 class="bloqueios__title">Bloqueio de reservas online</h2>
+      <p class="bloqueios__hint">
+        Impede reservas pelo site nos períodos abaixo (vale para qualquer reserva que encoste neles).
+        Reservas presenciais continuam liberadas.
+      </p>
+    </div>
+    @if (!showForm()) {
+      <button type="button" class="btn btn--danger" (click)="abrirForm()">Novo bloqueio</button>
+    }
+  </header>
+
+  @if (sucesso()) {
+    <div class="alert alert--success" role="status">{{ sucesso() }}</div>
+  }
+  @if (erro()) {
+    <div class="alert alert--danger" role="alert">{{ erro() }}</div>
+  }
+
+  @if (showForm()) {
+    <form class="bloqueios__form" (ngSubmit)="criar()">
+      <label class="field">
+        <span class="field__label">De (data e hora)</span>
+        <input type="datetime-local" class="field__input" [(ngModel)]="inicio" name="inicio" required />
+      </label>
+      <label class="field">
+        <span class="field__label">Até (data e hora)</span>
+        <input type="datetime-local" class="field__input" [(ngModel)]="fim" name="fim" required />
+      </label>
+      <label class="field field--full">
+        <span class="field__label">Motivo (opcional)</span>
+        <input type="text" class="field__input" maxlength="200" [(ngModel)]="motivo" name="motivo" />
+      </label>
+      <div class="bloqueios__form-actions">
+        <button type="submit" class="btn btn--danger" [disabled]="isSaving()">Confirmar bloqueio</button>
+        <button type="button" class="btn btn--outline" (click)="fecharForm()">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  @if (isListLoading()) {
+    <p class="bloqueios__empty">Carregando bloqueios...</p>
+  } @else if (bloqueios().length) {
+    <ul class="bloqueios__list">
+      @for (b of bloqueios(); track b.id) {
+        <li class="item">
+          <div class="item__info">
+            <div class="item__period">
+              <strong>{{ b.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              <span class="item__arrow">até</span>
+              <strong>{{ b.dataFim | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              @if (emAndamento(b)) {
+                <span class="badge badge--active">Em andamento</span>
+              } @else {
+                <span class="badge badge--scheduled">Agendado</span>
+              }
+            </div>
+            <small class="item__meta">
+              @if (b.motivo) {
+                {{ b.motivo }} ·
+              }
+              criado por {{ b.criadoPor || '—' }} em {{ b.dataCriacao | date: 'dd/MM HH:mm' }}
+            </small>
+          </div>
+
+          @if (confirmandoRemocaoId() === b.id) {
+            <div class="item__actions">
+              <span class="item__confirm">Liberar esse período?</span>
+              <button type="button" class="btn btn--danger btn--sm" (click)="desbloquear(b)" [disabled]="isSaving()">
+                Sim, desbloquear
+              </button>
+              <button type="button" class="btn btn--outline btn--sm" (click)="cancelarConfirmacao()">Não</button>
+            </div>
+          } @else {
+            <button type="button" class="btn btn--outline btn--sm" (click)="pedirConfirmacao(b.id)">
+              Desbloquear
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="bloqueios__empty">Nenhum bloqueio ativo. Reservas online liberadas.</p>
+  }
+</section>

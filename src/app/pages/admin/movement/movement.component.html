@@ -119,7 +119,7 @@
                 <td>{{ r.qtdPessoas }}</td>
                 <td>{{ r.tipoVaga }}</td>
                 <td>
-                  <span class="badge">{{ r.status }}</span>
+                  <span [class]="'badge ' + classeStatus(r.status)">{{ rotuloStatus(r.status) }}</span>
                 </td>
                 <td class="cell-obs">{{ r.observacoes || '-' }}</td>
               </tr>
@@ -174,7 +174,7 @@
                 <td>{{ r.qtdPessoas }}</td>
                 <td>{{ r.tipoVaga }}</td>
                 <td>
-                  <span class="badge">{{ r.status }}</span>
+                  <span [class]="'badge ' + classeStatus(r.status)">{{ rotuloStatus(r.status) }}</span>
                 </td>
                 <td class="cell-obs">{{ r.observacoes || '-' }}</td>
               </tr>

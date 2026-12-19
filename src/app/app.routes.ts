@@ -98,6 +98,7 @@ export const routes: Routes = [
           },
           {
             path: 'configuracao',
+            canActivate: [adminMasterGuard],
             loadComponent: () =>
               import('./pages/admin/configuration/configuration.component').then(
                 (m) => m.ConfigurationComponent,

@@ -23,6 +23,8 @@ export interface Reserva {
   pago: boolean;
   status: string;
   origem: string;
+  /** Criada com o dia lotado, com confirmação do admin. */
+  excedente?: boolean;
   dataCheckin?: string;
   dataCheckout?: string;
   observacoes?: string;

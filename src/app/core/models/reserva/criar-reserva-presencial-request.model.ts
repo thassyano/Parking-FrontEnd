@@ -14,4 +14,6 @@ export interface CriarReservaPresencialRequest {
   qtdDias: number;
   observacoes?: string;
   reservaFutura?: boolean;
+  /** Confirmação do admin para reservar mesmo sem vagas no dia (o back responde 409 SEM_VAGAS sem ela). */
+  permitirExcedente?: boolean;
 }

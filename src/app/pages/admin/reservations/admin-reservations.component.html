@@ -136,6 +136,9 @@
                 <span [class]="'badge ' + getStatusClass(r.status)">
                   {{ getStatusLabel(r.status) }}
                 </span>
+                @if (r.excedente) {
+                  <span class="badge badge--excedente">Excedente</span>
+                }
               </td>
               <td class="table_item">{{ r.pago ? 'Sim' : 'Não' }}</td>
               <td class="table_item">{{ r.valorFinal | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>

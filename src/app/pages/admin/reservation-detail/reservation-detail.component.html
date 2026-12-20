@@ -90,6 +90,9 @@
             <span [class]="'badge ' + getStatusClass(reserva()!.status)">
               {{ getStatusLabel(reserva()!.status) }}
             </span>
+            @if (reserva()!.excedente) {
+              <span class="badge badge--excedente">Excedente</span>
+            }
           </span>
         </div>
         <div class="detail-item">

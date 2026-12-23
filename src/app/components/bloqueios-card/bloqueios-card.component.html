@@ -3,8 +3,8 @@
     <div>
       <h2 class="bloqueios__title">Bloqueio de reservas online</h2>
       <p class="bloqueios__hint">
-        Impede reservas pelo site nos períodos abaixo (vale para qualquer reserva que encoste neles).
-        Reservas presenciais continuam liberadas.
+        Impede reservas pelo site nos períodos abaixo (vale para qualquer reserva que encoste neles),
+        em todas as vagas ou só em um tipo. Reservas presenciais continuam liberadas.
       </p>
     </div>
     @if (!showForm()) {
@@ -30,6 +30,14 @@
         <input type="datetime-local" class="field__input" [(ngModel)]="fim" name="fim" required />
       </label>
       <label class="field field--full">
+        <span class="field__label">Vagas bloqueadas</span>
+        <select class="field__input" [(ngModel)]="tipoVaga" name="tipoVaga">
+          <option value="">Todas as vagas</option>
+          <option value="Coberta">Só vaga coberta</option>
+          <option value="Descoberta">Só vaga descoberta</option>
+        </select>
+      </label>
+      <label class="field field--full">
         <span class="field__label">Motivo (opcional)</span>
         <input type="text" class="field__input" maxlength="200" [(ngModel)]="motivo" name="motivo" />
       </label>
@@ -51,6 +59,7 @@
               <strong>{{ b.dataInicio | date: 'dd/MM/yyyy HH:mm' }}</strong>
               <span class="item__arrow">até</span>
               <strong>{{ b.dataFim | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              <span class="badge badge--tipo">{{ rotuloTipo(b) }}</span>
               @if (emAndamento(b)) {
                 <span class="badge badge--active">Em andamento</span>
               } @else {

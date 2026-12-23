@@ -166,6 +166,11 @@
   font-weight: 600;
 }
 
+.badge--tipo {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
 .badge--active {
   background: var(--danger-light);
   color: var(--danger);

@@ -240,17 +240,22 @@ export class ReservationsComponent implements OnInit {
             )
           : this.periodService
               .checkPeriodAvailability(formatToISO(carro.dataEntrada), formatToISO(carro.dataSaida))
-              .pipe(map((disp) => this.aplicarVagas(carro, disp))),
+              .pipe(map((disp) => this.aplicarVagas(carro, disp, bloqueio.tiposBloqueados ?? []))),
       ),
     );
   }
 
-  private aplicarVagas(carro: CarroEntry, disp: PeriodAvailability): CarroEntry | string {
+  private aplicarVagas(
+    carro: CarroEntry,
+    disp: PeriodAvailability,
+    tiposBloqueados: string[] = [],
+  ): CarroEntry | string {
     const minimo = (selector: (d: PeriodAvailability['dias'][number]) => number) =>
       disp.dias?.length ? Math.min(...disp.dias.map(selector)) : 0;
 
-    const coberta = minimo((d) => d.vagasCobertaDisponiveis);
-    const descoberta = minimo((d) => d.vagasDescobertaDisponiveis);
+    // Tipo com reserva online bloqueada no período some das opções, como se não tivesse vaga
+    const coberta = tiposBloqueados.includes(TipoVaga.Coberta) ? 0 : minimo((d) => d.vagasCobertaDisponiveis);
+    const descoberta = tiposBloqueados.includes(TipoVaga.Descoberta) ? 0 : minimo((d) => d.vagasDescobertaDisponiveis);
 
     // Só avisa quando não há vaga nenhuma; quantidades não são mostradas ao cliente.
     if (coberta <= 0 && descoberta <= 0) {

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { LandingButtonComponent } from '../../../components/buttons/landing-button/landing-button.component';
 import { CarroEntry } from '../../../core/models/availability/client-flow.model';
+import { TipoVaga } from '../../../core/models/enums/tipo-vaga.enum';
 import { PeriodAvailability } from '../../../core/models/availability/period-availability.model';
 import { PeriodAvailabilityService } from '../../../core/services/availability/period-availability.service';
 import { BloqueioService } from '../../../core/services/bloqueio/bloqueio.service';
@@ -74,8 +75,14 @@ export class ConsultaComponent {
           return;
         }
 
-        const coberta = this.minAvailability(availability, (d) => d.vagasCobertaDisponiveis);
-        const descoberta = this.minAvailability(availability, (d) => d.vagasDescobertaDisponiveis);
+        // Tipo com reserva online bloqueada no período some das opções, como se não tivesse vaga
+        const tiposBloqueados = bloqueio.tiposBloqueados ?? [];
+        const coberta = tiposBloqueados.includes(TipoVaga.Coberta)
+          ? 0
+          : this.minAvailability(availability, (d) => d.vagasCobertaDisponiveis);
+        const descoberta = tiposBloqueados.includes(TipoVaga.Descoberta)
+          ? 0
+          : this.minAvailability(availability, (d) => d.vagasDescobertaDisponiveis);
 
         // Só avisa quando não há vaga nenhuma; não mostramos quantidades.
         if (coberta <= 0 && descoberta <= 0) {

@@ -5,7 +5,8 @@ import { Bloqueio } from '../../core/models/bloqueio/bloqueio.model';
 import { BloqueioService } from '../../core/services/bloqueio/bloqueio.service';
 
 /**
- * Bloqueio de novas reservas ONLINE por período (reservas presenciais continuam liberadas).
+ * Bloqueio de novas reservas ONLINE por período, de todas as vagas ou só de um tipo
+ * (reservas presenciais continuam liberadas).
  * Cada bloqueio é independente: criar um novo não altera os existentes, e cada um é removido separadamente.
  */
 @Component({
@@ -28,6 +29,7 @@ export class BloqueiosCardComponent implements OnInit {
   protected inicio = '';
   protected fim = '';
   protected motivo = '';
+  protected tipoVaga = '';
 
   ngOnInit(): void {
     this.carregar();
@@ -44,6 +46,7 @@ export class BloqueiosCardComponent implements OnInit {
     this.inicio = '';
     this.fim = '';
     this.motivo = '';
+    this.tipoVaga = '';
     this.erro.set('');
   }
 
@@ -64,12 +67,14 @@ export class BloqueiosCardComponent implements OnInit {
         dataInicio: this.inicio,
         dataFim: this.fim,
         motivo: this.motivo.trim() || undefined,
+        tipoVaga: this.tipoVaga || undefined,
       })
       .subscribe({
         next: () => {
           this.isSaving.set(false);
+          const alvo = this.tipoVaga ? `de vaga ${this.tipoVaga.toLowerCase()}` : 'de todas as vagas';
           this.fecharForm();
-          this.sucesso.set('Reservas online bloqueadas para o período informado.');
+          this.sucesso.set(`Reservas online ${alvo} bloqueadas para o período informado.`);
           this.carregar();
         },
         error: (err) => {
@@ -103,6 +108,10 @@ export class BloqueiosCardComponent implements OnInit {
         this.erro.set(err.error?.message ?? 'Erro ao remover o bloqueio.');
       },
     });
+  }
+
+  protected rotuloTipo(b: Bloqueio): string {
+    return b.tipoVaga ? `Vaga ${b.tipoVaga.toLowerCase()}` : 'Todas as vagas';
   }
 
   protected emAndamento(b: Bloqueio): boolean {

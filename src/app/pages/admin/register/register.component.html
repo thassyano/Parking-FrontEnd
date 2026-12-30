@@ -56,11 +56,15 @@
   <div class="stats-grid">
     <div class="stat-card">
       <span class="stat-value">{{ res.totalReservas }}</span>
-      <span class="stat-label">Total Reservas</span>
+      <span class="stat-label">Entradas Previstas</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-value">{{ res.checkinsRealizados }}</span>
+      <span class="stat-label">Check-ins</span>
     </div>
     <div class="stat-card">
       <span class="stat-value">{{ res.reservasPagas }}</span>
-      <span class="stat-label">Reservas Pagas</span>
+      <span class="stat-label">Check-outs Pagos</span>
     </div>
     <div class="stat-card">
       <span class="stat-value">{{ res.reservasCanceladas }}</span>
@@ -115,7 +119,45 @@
 
   <div class="card">
     <div class="card-header">
-      <h2 class="card-title">Reservas</h2>
+      <h2 class="card-title">Check-outs e Pagamentos do Período</h2>
+    </div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID Reserva</th>
+            <th>Cliente</th>
+            <th>Placa</th>
+            <th>Data Entrada</th>
+            <th>Check-out</th>
+            <th>Forma Pagamento</th>
+            <th>Valor Final</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of res.saidas; track r.reservaId) {
+            <tr>
+              <td>{{ r.reservaId }}</td>
+              <td>{{ r.nomeCliente }}</td>
+              <td>{{ r.placaVeiculo || '-' }}</td>
+              <td>{{ r.dataCheckin || r.dataEntrada | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ r.dataPagamento | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ r.formaPagamento || '-' }}</td>
+              <td>{{ r.valorFinal | currency: 'BRL' : 'symbol' : '1.2-2' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">Nenhum check-out pago no período.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Entradas do Período</h2>
     </div>
     <div class="table-responsive">
       <table class="table">

@@ -7,6 +7,7 @@ export interface FechamentoCaixaResponse {
   reservasPagas: number;
   reservasCanceladas: number;
   reservasPendentes: number;
+  checkinsRealizados: number;
   receitaTotal: number;
   receitaPix: number;
   receitaCartao: number;
@@ -14,4 +15,5 @@ export interface FechamentoCaixaResponse {
   vagasCobertas: number;
   vagasDescobertas: number;
   reservas: ReservaCaixa[];
+  saidas: ReservaCaixa[];
 }

@@ -5,6 +5,8 @@ export interface ReservaCaixa {
   placaVeiculo?: string;
   tipoVaga: string;
   dataEntrada: string;
+  dataCheckin?: string;
+  dataPagamento?: string;
   qtdDias: number;
   valorFinal: number;
   formaPagamento?: string;

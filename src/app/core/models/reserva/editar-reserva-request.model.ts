@@ -15,4 +15,6 @@ export interface EditarReservaAdminRequest {
   tipoVaga?: string;
   dataEntrada?: string;
   dataSaidaPrevista?: string;
+  /** Confirmação do admin para editar mesmo sem vagas (o back responde 409 SEM_VAGAS sem ela). */
+  permitirExcedente?: boolean;
 }

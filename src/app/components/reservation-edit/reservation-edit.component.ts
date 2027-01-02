@@ -53,6 +53,8 @@ export class ReservationEditComponent implements OnInit {
 
   protected readonly saving = signal(false);
   protected readonly erro = signal('');
+  /** Mensagem do 409 SEM_VAGAS: enquanto preenchida, o admin decide se salva como excedente. */
+  protected readonly semVagas = signal('');
 
   protected readonly periodoEditavel = computed(() =>
     ['Pendente', 'Confirmada'].includes(this.reserva().status),
@@ -116,6 +118,9 @@ export class ReservationEditComponent implements OnInit {
       },
       { validators: saidaPosteriorEntrada },
     );
+
+    // A confirmação vale só para os dados que foram recusados: mexeu no formulário, pergunta de novo.
+    this.form.valueChanges.subscribe(() => this.semVagas.set(''));
   }
 
   protected onTelefoneInput(event: Event): void {
@@ -157,7 +162,7 @@ export class ReservationEditComponent implements OnInit {
     return this.form.hasError('saidaAnteriorEntrada') && this.periodoEditavel();
   }
 
-  protected salvar(): void {
+  protected salvar(permitirExcedente = false): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) {
       this.erro.set('Corrija os campos destacados antes de salvar.');
@@ -166,15 +171,25 @@ export class ReservationEditComponent implements OnInit {
 
     this.saving.set(true);
     this.erro.set('');
+    this.semVagas.set('');
 
-    this.reservaService.editar(this.reserva().id, this.montarRequest()).subscribe({
+    const request: EditarReservaAdminRequest = {
+      ...this.montarRequest(),
+      ...(permitirExcedente && { permitirExcedente: true }),
+    };
+
+    this.reservaService.editar(this.reserva().id, request).subscribe({
       next: (reserva) => {
         this.saving.set(false);
         this.saved.emit(reserva);
       },
       error: (err) => {
         this.saving.set(false);
-        this.erro.set(this.mensagemDeErro(err));
+        if (err.status === 409 && err.error?.code === 'SEM_VAGAS') {
+          this.semVagas.set(err.error.message);
+        } else {
+          this.erro.set(this.mensagemDeErro(err));
+        }
       },
     });
   }

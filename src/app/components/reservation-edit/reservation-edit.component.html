@@ -107,6 +107,17 @@
         </div>
       </section>
 
+      @if (semVagas()) {
+        <div class="alert alert-danger" role="alert">
+          <p>{{ semVagas() }}</p>
+          <p>Deseja salvar mesmo assim? A reserva ficará marcada como <strong>Excedente</strong>.</p>
+          <button type="button" class="btn btn-primary" (click)="salvar(true)" [disabled]="saving()">
+            Sim, salvar mesmo assim
+          </button>
+          <button type="button" class="btn btn-outline" (click)="semVagas.set('')">Não</button>
+        </div>
+      }
+
       <div class="modal-actions">
         <button type="submit" class="btn btn-primary" [disabled]="saving()">
           @if (saving()) {
